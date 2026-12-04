@@ -28,4 +28,4 @@ jobs:
         with:
           name: brawlstars-draft-master-apk
           path: "**/app/build/outputs/apk/debug/app-debug.apk"
-          ح
+          
