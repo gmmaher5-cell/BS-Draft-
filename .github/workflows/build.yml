@@ -19,10 +19,8 @@ jobs:
           gradle-version: '8.9'
       - name: Build Debug APK
         run: |
-          if [ -f BrawlStarsDraftMaster.zip ]; then
-            unzip -o BrawlStarsDraftMaster.zip
-            cd brawl_draft_master
-          fi
+          unzip -o BrawlStarsDraftMaster_v2.zip
+          cd brawl_draft_master
           gradle assembleDebug --no-daemon
       - uses: actions/upload-artifact@v4
         with:
