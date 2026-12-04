@@ -17,64 +17,10 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-      - name: Unzip & Bundle Offline Brawler/Map Images
+      - name: Build Debug APK
         run: |
           if [ -f BrawlStarsDraftMaster.zip ]; then
             unzip -o BrawlStarsDraftMaster.zip
-          fi
-          python3 - << 'PYEOF'
-          import json, os, re, urllib.request
-
-          base = "brawl_draft_master/app/src/main/assets" if os.path.isdir("brawl_draft_master") else "app/src/main/assets"
-          p_dir = os.path.join(base, "portraits")
-          m_dir = os.path.join(base, "maps")
-          os.makedirs(p_dir, exist_ok=True)
-          os.makedirs(m_dir, exist_ok=True)
-
-          headers = {"User-Agent": "Mozilla/5.0 (Linux; Android 15; Mobile) AppleWebKit/537.36 Chrome/128.0.0.0 Mobile Safari/537.36"}
-
-          def norm(s):
-              return re.sub(r'[^a-z0-9]+', '_', s.lower().replace('&', ' ').replace('-', '_')).strip('_')
-
-          def dl(url, out_path):
-              try:
-                  req = urllib.request.Request(url, headers=headers)
-                  with urllib.request.urlopen(req, timeout=8) as r, open(out_path, "wb") as f:
-                      f.write(r.read())
-              except Exception:
-                  pass
-
-          try:
-              req = urllib.request.Request("https://api.brawlify.com/v1/brawlers", headers=headers)
-              with urllib.request.urlopen(req, timeout=12) as r:
-                  data = json.loads(r.read().decode("utf-8"))
-              for b in data.get("list", []):
-                  bid = norm(b.get("name", ""))
-                  url = b.get("imageUrl2") or b.get("imageUrl") or ""
-                  if bid and url:
-                      dl(url, os.path.join(p_dir, f"{bid}.png"))
-              print("Downloaded portraits:", len(os.listdir(p_dir)))
-          except Exception as e:
-              print("Brawler asset fetch skipped:", e)
-
-          try:
-              req = urllib.request.Request("https://api.brawlify.com/v1/maps", headers=headers)
-              with urllib.request.urlopen(req, timeout=12) as r:
-                  data = json.loads(r.read().decode("utf-8"))
-              for m in data.get("list", []):
-                  if m.get("disabled"):
-                      continue
-                  mid = norm(m.get("name", ""))
-                  url = m.get("imageUrl") or ""
-                  if mid and url:
-                      dl(url, os.path.join(m_dir, f"{mid}.png"))
-              print("Downloaded maps:", len(os.listdir(m_dir)))
-          except Exception as e:
-              print("Map asset fetch skipped:", e)
-          PYEOF
-      - name: Build Debug APK
-        run: |
-          if [ -d brawl_draft_master ]; then
             cd brawl_draft_master
           fi
           gradle assembleDebug --no-daemon
@@ -82,4 +28,4 @@ jobs:
         with:
           name: brawlstars-draft-master-apk
           path: "**/app/build/outputs/apk/debug/app-debug.apk"
-          
+          ح
